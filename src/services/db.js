@@ -37,9 +37,16 @@ export async function apagarDoc(ref) {
   }
 }
 
+let ultimoAvisoLeitura = '';
 export function avisarErroLeitura(e) {
   console.error('Erro ao ler dados:', e);
-  notificar('Não foi possível carregar seus dados da nuvem. Verifique a conexão e as regras do Firestore.', 'erro');
+  // o código do erro ajuda a achar a causa (permission-denied = regras/login; unavailable = rede/bloqueio); não repete o mesmo aviso
+  const codigo = e?.code ? ` (código: ${e.code})` : '';
+  const msg = `Não foi possível carregar seus dados da nuvem. Verifique a conexão e as regras do Firestore.${codigo}`;
+  if (msg === ultimoAvisoLeitura) return;
+  ultimoAvisoLeitura = msg;
+  setTimeout(() => { if (ultimoAvisoLeitura === msg) ultimoAvisoLeitura = ''; }, 15000);
+  notificar(msg, 'erro');
 }
 
 // Registra a versão do esquema no perfil (sem avisar em caso de falha).
